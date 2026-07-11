@@ -1,0 +1,31 @@
+-- 创建数据库
+CREATE DATABASE IF NOT EXISTS seckill DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE seckill;
+
+-- 商品表
+CREATE TABLE IF NOT EXISTS products (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL COMMENT '商品名称',
+    stock INT NOT NULL DEFAULT 0 COMMENT '库存数量',
+    price DECIMAL(10,2) NOT NULL COMMENT '秒杀价格',
+    start_time DATETIME NOT NULL COMMENT '秒杀开始时间',
+    end_time DATETIME NOT NULL COMMENT '秒杀结束时间',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='秒杀商品表';
+
+-- 订单表
+CREATE TABLE IF NOT EXISTS orders (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL COMMENT '用户ID',
+    product_id BIGINT UNSIGNED NOT NULL COMMENT '商品ID',
+    amount DECIMAL(10,2) NOT NULL COMMENT '订单金额',
+    status TINYINT DEFAULT 0 COMMENT '0=待支付 1=已支付 2=已取消',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_user_id (user_id),
+    INDEX idx_product_id (product_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单表';
+
+-- 插入测试商品
+INSERT INTO products (name, stock, price, start_time, end_time) VALUES
+('iPhone 16 秒杀', 100, 1.00, NOW() - INTERVAL 1 MINUTE, NOW() + INTERVAL 24 HOUR);
